@@ -25,6 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.quality.Strictness;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -32,7 +33,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static com.adeptj.runtime.common.Constants.CONTENT_TYPE_HTML_UTF8;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -72,7 +72,7 @@ class TemplateEngineTest {
 
     @Test
     void alwaysDeclaresUtf8Html() throws Exception {
-        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().lenient());
+        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().strictness(Strictness.LENIENT));
         when(response.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
 
         TemplateEngines.get().render(TemplateEngineContext
@@ -148,7 +148,7 @@ class TemplateEngineTest {
 
     @Test
     void anUnknownTemplateIsWrappedInATemplateProcessingException() throws Exception {
-        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().lenient());
+        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().strictness(Strictness.LENIENT));
         when(response.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
 
         TemplateProcessingException failure = assertThrows(TemplateProcessingException.class,
@@ -186,7 +186,7 @@ class TemplateEngineTest {
 
     private static String render(String template, Map<String, Object> variables) throws Exception {
         StringWriter out = new StringWriter();
-        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().lenient());
+        HttpServletResponse response = mock(HttpServletResponse.class, withSettings().strictness(Strictness.LENIENT));
         when(response.getWriter()).thenReturn(new PrintWriter(out));
 
         TemplateEngineContext.Builder builder =

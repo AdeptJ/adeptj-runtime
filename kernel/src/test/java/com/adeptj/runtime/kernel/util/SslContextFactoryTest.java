@@ -31,6 +31,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.quality.Strictness;
 
 import javax.net.ssl.SSLContext;
 import java.io.OutputStream;
@@ -52,8 +53,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.withSettings;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 /**
  * Tests for {@link SslContextFactory}.
@@ -221,7 +222,7 @@ class SslContextFactoryTest {
         @DisplayName("VULN: keystore-type is passed to KeyStore.getInstance without any restriction")
         void keyStoreTypeIsUnconstrained() throws Exception {
             useExternalKeyStore(SslContextFactoryTest.this.keyStorePath);
-            Config config = mock(Config.class, withSettings().lenient());
+            Config config = mock(Config.class, withSettings().strictness(Strictness.LENIENT));
             when(config.getString(KEY_KEYSTORE_TYPE)).thenReturn("Windows-ROOT");
             when(config.getString(KEY_TLS_VERSION)).thenReturn("TLSv1.3");
 
@@ -246,7 +247,7 @@ class SslContextFactoryTest {
      * own strict mock.
      */
     private static Config configFor(String tlsVersion, boolean external) {
-        Config config = mock(Config.class, withSettings().lenient());
+        Config config = mock(Config.class, withSettings().strictness(Strictness.LENIENT));
         when(config.getString(KEY_KEYSTORE_TYPE)).thenReturn("PKCS12");
         when(config.getString(KEY_TLS_VERSION)).thenReturn(tlsVersion);
         if (!external) {
